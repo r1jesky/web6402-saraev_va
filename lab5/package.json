@@ -1,0 +1,12 @@
+{
+    "name": "dosug-lab5",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "start": "node server.js",
+        "api": "mock-json-server data.json --host=127.0.0.1 --port=8001"
+    },
+    "dependencies": {
+        "mock-json-server": "1.3.6"
+    }
+}
