@@ -4,6 +4,13 @@ const refreshInterval = 5 * 60 * 1000;
 const columns = ['title', 'mood', 'year', 'duration'];
 let loadingMovies = false;
 
+function isMovieValid(movie) {
+    return Boolean(movie)
+        && columns.every(key => typeof movie[key] === 'string' && movie[key].trim())
+        && /^\d{4}$/.test(movie.year)
+        && Number(movie.year) > 0;
+}
+
 async function loadMovies() {
     if (loadingMovies) return;
     loadingMovies = true;
@@ -11,10 +18,10 @@ async function loadMovies() {
     try {
         const response = await fetch('http://127.0.0.1:8001/movies', { cache: 'no-store' });
         if (!response.ok) throw new Error('HTTP ' + response.status);
-        const { data } = await response.json();
+        const payload = await response.json();
+        const data = payload && payload.data;
 
-        if (!Array.isArray(data) || !data.every(movie =>
-            movie && columns.every(key => typeof movie[key] === 'string'))) {
+        if (!Array.isArray(data) || !data.every(isMovieValid)) {
             throw new Error('неверный формат данных');
         }
 

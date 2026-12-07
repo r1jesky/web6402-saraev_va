@@ -26,7 +26,9 @@ function validateField(field) {
     const value = field.value.trim();
     let error = '';
 
-    if (field.required && !value) {
+    if (field.validity.badInput) {
+        error = 'Введите корректную дату.';
+    } else if (field.required && !value) {
         if (field.name === 'nickname') error = 'Введите имя.';
         if (field.name === 'activity') error = 'Выберите занятие.';
         if (field.name === 'date') error = 'Укажите дату.';
@@ -36,7 +38,7 @@ function validateField(field) {
 
     field.setAttribute('aria-invalid', String(Boolean(error)));
     const hint = document.getElementById(field.id + '-hint');
-    hint.textContent = error || (field.name === 'note' ? field.value.length + ' из 500 символов.' : '');
+    hint.textContent = error || (field.name === 'note' ? field.value.length + ' из ' + field.maxLength + ' символов.' : '');
     return !error;
 }
 
@@ -81,9 +83,13 @@ planForm.addEventListener('submit', async (event) => {
         });
 
         if (!response.ok) throw new Error('HTTP ' + response.status);
+        const result = await response.json();
+        if (!result || typeof result.message !== 'string' || !result.message.trim()) {
+            throw new Error('Сервер не подтвердил приём плана.');
+        }
 
         planStatus.classList.add('plan-form__status--success');
-        planStatus.textContent = 'Сервер принял план.';
+        planStatus.textContent = result.message;
         planForm.reset();
         planFields.forEach(field => field.removeAttribute('aria-invalid'));
         document.getElementById('note-hint').textContent = 'До 500 символов.';
